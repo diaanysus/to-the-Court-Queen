@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter to Sabien</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+    
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'IM Fell DW Pica', serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: background-color 0.8s ease;
+}
+
+/* Sections */
+.section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    position: relative;
+}
+
+/* Landing Section */
+.landing {
+    background-color: #b1b1f7;
+    color: #FFF8F0;
+    text-align: center;
+}
+
+.landing h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    margin-bottom: 2rem;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.scroll-prompt {
+    font-size: 1.2rem;
+    opacity: 0.8;
+    animation: pulse 2s infinite;
+    margin-top: 3rem;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 0.4; }
+}
+
+/* Letter Section (Interactive) */
+.interactive-section {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 1s ease;
+}
+
+.interactive-section.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+.letter-section {
+    background-color: #fff0f6;
+    color: #2e1e6e;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.letter-section h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin-bottom: 2rem;
+    font-weight: 400;
+}
+
+.letter-intro {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    text-align: left;
+    max-width: 600px;
+}
+
+.letter-intro p:first-child {
+    margin-top: 2rem;
+}
+
+.read-letter-btn {
+    background-color: #7ba1d7;
+    color: #FFF8F0;
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1.2rem;
+    font-family: 'IM Fell DW Pica', serif;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(60, 0, 139, 0.3);
+    margin-bottom: 3rem;
+}
+
+.read-letter-btn:hover {
+    background-color: #341680;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(19, 0, 139, 0.4);
+}
+
+/* Audio Player */
+.audio-player {
+    background-color: rgba(0, 21, 139, 0.1);
+    padding: 1.5rem 3rem;
+    border-radius: 12px;
+    margin-top: 2rem;
+    border: 2px solid #19008b;
+}
+
+.audio-player h3 {
+    margin-bottom: 1rem;
+    color: #25008b;
+}
+
+audio {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.overlay.show {
+    display: flex;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.overlay-content {
+    background-color: #FFF8F0;
+    color: #1e008b;
+    padding: 3rem;
+    border-radius: 15px;
+    max-width: 90%;
+    max-height: 90%;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transform: perspective(1000px) rotateX(0deg);
+    animation: slideIn 0.6s ease;
+}
+
+@keyframes slideIn {
+    from { transform: perspective(1000px) rotateX(-15deg) translateY(-50px); opacity: 0; }
+    to { transform: perspective(1000px) rotateX(0deg) translateY(0); opacity: 1; }
+}
+
+.close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #6a78d7;
+    color: #FFF8F0;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+    background: #a8a8f5;
+    transform: rotate(90deg);
+}
+
+.full-letter {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.8;
+    text-align: left;
+}
+
+.full-letter h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.full-letter p {
+    margin-bottom: 1.5rem;
+}
+
+/* Floating petals & ribbons */
+.petal {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: rgba(215, 200, 255, 0.7);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatPetal 5s linear infinite;
+}
+
+@keyframes floatPetal {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-100px) rotate(360deg); }
+}
+
+.floating-ribbon {
+  position: absolute;
+  background-color: rgba(35, 0, 123, 0.1);
+  color: #b5abee;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-family: 'IM Fell DW Pica', serif;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  animation: floatRibbon 6s ease-in-out infinite alternate;
+  opacity: 0.7;
+}
+
+@keyframes floatRibbon {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-20px); }
+}
+
+
+/* Responsive */
+@media (max-width:768px) {
+    .section { padding: 1rem; }
+    .overlay-content { padding: 2rem; margin: 1rem; }
+    .letter-intro { text-align: center; }
+}
+
+html { scroll-behavior: smooth; }
+
+.sticker-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px; /* smaller for mobile */
+  max-width: 35vw; /* scale for smaller screens */
+  pointer-events: none;
+  z-index: 999;
+  transition: opacity 0.6s ease;
+  opacity: 1; /* visible at start */
+}
+
+.sticker-bottom.hide {
+  opacity: 0; /* fade out */
+}
+
+.fortune-button {
+  margin-top: 20px;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  font-family: inherit;
+  background-color: #7459ce;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: background-color 0.3s;
+}
+.fortune-button:hover {
+  background-color: #3a3481;
+}
+
+.fortune-text {
+  margin-top: 15px;
+  font-size: 1rem;
+  font-style: italic;
+  color: #5C4033;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.fortune-text.show {
+  opacity: 1;
+}
+
+.sab-image {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;   /* bigger on desktop */
+  max-width: 50%; /* allows scaling if screen is narrow */
+  height: auto;
+  transition: opacity 0.8s ease;
+  opacity: 1;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.sab-image.hide {
+  opacity: 0;
+}
+
+.signature-container {
+    display: flex;
+    align-items: center;       /* vertically align text & image */
+    justify-content: flex-start; /* keep left-aligned if needed */
+    gap: 1rem;                 /* space between text and image */
+    margin-top: 2rem;
+}
+
+.bokuto-image {
+    max-width: 100px;           /* adjust size */
+    height: auto;
+    border-radius: 10px;       /* optional */
+}
+
+.bokuto-above-button {
+    display: block;
+    margin: 0 auto 0rem;   /* center horizontally, small gap below */
+    max-width: 120px;       /* adjust size */
+    height: auto;
+}
+
+
+
+/* Mobile tweaks */
+@media (max-width: 768px) {
+  .sab-image {
+    width: 110px;   /* slightly bigger than before on phones */
+    max-width: 40%;
+  }
+}
+
+
+
+</style>
+
+</head>
+<body>
+
+<!-- Landing Section -->
+<section class="section landing" id="landing">
+    <h1><strong><em>To the Court Queen</em></strong></h1>
+    <div class="scroll-prompt">Scroll down ↓</div>
+    <img src="cinna.png" alt="Sab Sticker" class="sab-image">
+</section>
+
+
+<!-- Interactive Section -->
+<section class="section interactive-section letter-section" id="letter">
+    <div class="letter-intro">
+        <p> Happy birthday, Nikki !! </p>
+        <p> Here's to the girl who's confidently beautiful with a heart :)</p>
+    </div>
+    
+    <button class="read-letter-btn" onclick="openOverlay()">Read Full Letter</button>
+    
+   <div class="audio-player-section">
+    <!-- Bokuto image above the button -->
+    <img src="bokuboku.png" alt="Bokuto" class="bokuto-above-button">
+
+    <div class="audio-player">
+        <h3> Played this song 'cause your Spark outshines every spotlight !!</h3>
+        <audio id="song" preload="metadata" autoplay controls>
+            <source src="Coldplay - Sparks.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+
+        <!-- Fortune Cookie Button -->
+        <button id="fortuneBtn" class="fortune-button">✨ Crack Your Haikyuu-Inspired Fortune Cookie ✨</button>
+        <p id="fortuneText" class="fortune-text"></p>
+    </div>
+</div>
+
+</section>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+    <div class="overlay-content" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="closeOverlay()">&times;</button>
+        <div class="full-letter">
+            <h2>Dear Niks,</h2>
+            <p> Ever since I met you in that online class and even the last time we hung out, one thing hasn’t changed: your confidence. I’ve always admired how you carry yourself—so bold, fun, and completely you. And even with all that confidence, you’re still super sweet to the people who matter. </p>
+            <p> What's even more adorable about you is that you didn't let people who didn't serve you right dull your light. After everything you've been through and everyone who has come and gone, your happy and light energy stayed. </p>
+            <p> I know we don't talk often, and we barely open up to each other, but please don't think that as a barrier for me to not see you as a sister. I may not know all the storms you've weathered or all the fire you've walked through, but I hope that no matter what happens, you never lose that warm and radiant glow that’s always been a part of you. And if you ever feel like you can’t hold it in anymore, just remember I’m always here to listen— yk our friendship is more than just tits and ass jokes gng:P</p>
+            <p> I hope this year brings you even more happiness, adventures, and moments that make you shine even brighter. <br> Spike your way, Nikki !!</p>
+
+            <div class="signature-container">
+            <p style="font-style: italic;">Love,<br>Dyna</p>
+            <img src="bokuto.png" alt="Bokuto" class="bokuto-image">
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Overlay functions
+function openOverlay() {
+    document.getElementById('overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeOverlay(event) {
+    if (!event || event.target === document.getElementById('overlay')) {
+        document.getElementById('overlay').classList.remove('show');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeOverlay();
+});
+
+// Smooth background color transition
+// Keep the background color consistent
+document.body.style.backgroundColor = '#b1b1f7';
+
+
+
+// Smooth scroll for internal links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+// INTERACTIVE EFFECTS ONLY AFTER SCROLL
+const interactive = document.querySelector('.interactive-section');
+let effectsStarted = false;
+
+window.addEventListener('scroll', () => {
+    const triggerPoint = window.innerHeight / 2;
+    const top = interactive.getBoundingClientRect().top;
+
+    if (top < triggerPoint) {
+        interactive.classList.add('active');
+
+        if (!effectsStarted) {
+            startInteractiveEffects();
+            effectsStarted = true;
+        }
+    }
+});
+
+function startInteractiveEffects() {
+    // Petals around interactive section
+    for (let i = 0; i < 15; i++) {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        petal.style.left = interactive.offsetLeft + Math.random() * interactive.offsetWidth + 'px';
+        petal.style.top = interactive.offsetTop + Math.random() * interactive.offsetHeight + 'px';
+        petal.style.animationDuration = 3 + Math.random() * 5 + 's';
+        document.body.appendChild(petal);
+    }
+
+
+};
+
+// Fortune cookie logic
+const fortunes = [
+"your spikes may fall, but your spirit always soars higher than the net",
+"even in the toughest sets, your courage will serve you well",
+"what feels like a block now is just training your strength for the next jump",
+"your teamwork writes victories that solo talent could never reach",
+"the court may shift beneath your feet, but your passion keeps you steady",
+"every match you play teaches a story only your heart can tell",
+"your serves ripple further than the scoreboard can measure",
+"even a lost point carries the seed of tomorrow’s triumph",
+"the roar of the crowd is loud, but the quiet confidence within is louder",
+"when you stumble, remember the floor is just part of your stage",
+"your rebound is proof that setbacks are just springboards",
+"the ball may leave your hands, but your impact echoes forever",
+"victories taste sweetest when shared with those who lift you up",
+"every challenge on the court mirrors the strength you carry off it",
+"like a libero, you protect the ones who matter most—never underestimate your heart",
+"your passion burns brighter than any scoreboard",
+"even a single point can change the course of the whole game",
+"your jumps are higher because you dream farther than most",
+"every set ends, but your determination writes the next one",
+"the shadows of defeat only make your highlights shine brighter",
+"in the rhythm of the game, your true self always finds its beat"
+
+];
+
+const fortuneBtn = document.getElementById("fortuneBtn");
+const fortuneText = document.getElementById("fortuneText");
+
+fortuneBtn.addEventListener("click", () => {
+  const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+  fortuneText.textContent = `"${randomFortune}"`;
+  fortuneText.classList.add("show");
+
+  // hide after 3s
+  setTimeout(() => fortuneText.classList.remove("show"), 4000);
+});
+
+
+const sabImage = document.querySelector(".sab-image");
+const landingSection = document.getElementById("landing");
+
+window.addEventListener("scroll", () => {
+  const landingBottom = landingSection.offsetTop + landingSection.offsetHeight;
+  if (window.scrollY > landingBottom - 100) {
+    sabImage.classList.add("hide"); // fade out when leaving landing
+  } else {
+    sabImage.classList.remove("hide"); // show while on landing
+  }
+});
+
+</script>
+
+</body>
+</html>
